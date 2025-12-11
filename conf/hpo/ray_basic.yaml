@@ -1,0 +1,14 @@
+
+enabled: true
+num_samples: 3
+max_epochs: 10
+
+metric: val_loss
+mode: min
+
+scheduler:
+  type: asha
+  grace_period: 5
+  reduction_factor: 2
+
+search_space_file: "conf/hpo/search_space.yaml"

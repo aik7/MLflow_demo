@@ -1,0 +1,17 @@
+search_space:
+  lr:
+    type: loguniform
+    min: 1e-4
+    max: 1e-1
+
+  hidden_dim:
+    type: choice
+    values: [128, 256, 512]
+
+  batch_size:
+    type: choice
+    values: [32, 64, 128]
+
+  max_epochs:
+    type: choice
+    values: [3, 5, 10]

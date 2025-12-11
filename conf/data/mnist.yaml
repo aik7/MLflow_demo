@@ -1,0 +1,6 @@
+
+name: mnist
+root: data
+batch_size: 64
+num_workers: 8
+pin_memory: true

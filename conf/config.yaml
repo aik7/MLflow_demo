@@ -1,0 +1,13 @@
+defaults:
+  - data: mnist
+  - model: mlp
+  - train: base
+  - hpo: ray_basic
+
+seed: 42
+
+# MLflow settings (change if using remote server)
+mlflow:
+  tracking_uri:     null            # "http://localhost:5000"
+  experiment_train: "project_train"
+  experiment_hpo:   "project_hpo"
