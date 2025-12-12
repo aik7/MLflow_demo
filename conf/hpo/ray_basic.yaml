@@ -6,6 +6,12 @@ max_epochs: 10
 metric: val_loss
 mode: min
 
+resources_per_trial:
+  cpu: 8
+  gpu: 1
+
+verbose: 1      # 0 = silent, 1 = normal, 2 = max output
+
 scheduler:
   type: asha
   grace_period: 5

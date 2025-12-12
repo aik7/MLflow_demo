@@ -9,13 +9,14 @@ import hydra
 import ray
 from ray import tune
 from ray.train import Checkpoint
-from ray.air import session
+from ray.air import session, RunConfig
 from ray.tune.schedulers import ASHAScheduler
 
 from modules.core import DataConfig, ModelConfig, TrainConfig, MNISTDataModule, LitMLP
 
 os.environ["RAY_ACCEL_ENV_VAR_OVERRIDE_ON_ZERO"] = "0"
 os.environ.pop("MLFLOW_EXPERIMENT_ID", None)
+
 
 
 def to_number(x):
@@ -144,17 +145,12 @@ def train_with_config(ray_config):
             checkpoint=Checkpoint.from_directory(".")
         )
 
-        # tune.report(val_loss=val_loss)
-        # session.report({"val_loss": val_loss})
-
 
 def main_tune():
 
     # load base config once for global HPO settings
     with hydra.initialize(version_base=None, config_path="conf"):
         cfg = hydra.compose(config_name="config")
-
-    # print("HPO:\n", OmegaConf.to_yaml(cfg.hpo))
     
     # MLflow setup
     tracking_uri = cfg.mlflow.tracking_uri
@@ -167,14 +163,16 @@ def main_tune():
 
     # Scheduler
     scheduler = ASHAScheduler(
-        # metric=cfg.hpo.metric,
-        # mode=cfg.hpo.mode,
         grace_period=cfg.hpo.scheduler.grace_period,
         reduction_factor=cfg.hpo.scheduler.reduction_factor,
         max_t=cfg.hpo.max_epochs,
     )
 
     os.environ.pop("MLFLOW_EXPERIMENT_ID", None)
+
+    resources_cfg = cfg.hpo.resources_per_trial
+    # Convert to a plain dict (i.e. {"cpu": 2, "gpu": 0},)
+    resources = OmegaConf.to_container(resources_cfg, resolve=True)
 
     # Parent MLflow run
     with mlflow.start_run(run_name="ray_tune_sweep"):
@@ -184,8 +182,9 @@ def main_tune():
         tuner = tune.Tuner(
             tune.with_resources(
                 train_with_config,
-                resources={"cpu": 2, "gpu": 0},
+                resources=resources, 
             ),
+            run_config=RunConfig(verbose=cfg.hpo.verbose),
             tune_config=tune.TuneConfig(
                 metric=cfg.hpo.metric,
                 mode=cfg.hpo.mode,
@@ -197,9 +196,11 @@ def main_tune():
 
         results = tuner.fit()
 
-        best = results.get_best_result(metric=cfg.hpo.metric, mode=cfg.hpo.mode)
+        best = results.get_best_result(metric=cfg.hpo.metric, 
+                                        mode=cfg.hpo.mode)
         mlflow.log_params(best.config)
-        mlflow.log_metric(f"best_{cfg.hpo.metric}", best.metrics[cfg.hpo.metric])
+        mlflow.log_metric(f"best_{cfg.hpo.metric}", 
+                          best.metrics[cfg.hpo.metric])
 
 
 if __name__ == "__main__":

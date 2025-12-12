@@ -6,7 +6,7 @@ defaults:
 
 seed: 42
 
-# MLflow settings (change if using remote server)
+# MLflow settings
 mlflow:
   tracking_uri:     null            # "http://localhost:5000"
   experiment_train: "project_train"

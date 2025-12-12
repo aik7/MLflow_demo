@@ -49,7 +49,7 @@ def main(cfg):
         trainer = Trainer(
             max_epochs=train_cfg.max_epochs,
             accelerator="gpu" if train_cfg.gpus > 0 else "cpu",
-            devices=train_cfg.gpus if train_cfg.gpus > 0 else None,
+            devices=train_cfg.gpus if train_cfg.gpus > 0 else "auto",
             precision=train_cfg.precision,
             log_every_n_steps=train_cfg.log_every_n_steps,
             deterministic=train_cfg.deterministic,
