@@ -1,6 +1,6 @@
 
 max_epochs: 5
-gpus: 1                # set to >0 if you have GPUs
+gpus: 0                # set to >0 if you have GPUs
 precision: 16          # or 32 for mixed precision
 log_every_n_steps: 50
 deterministic: true

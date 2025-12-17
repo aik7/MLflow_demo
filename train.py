@@ -25,7 +25,8 @@ def main(cfg):
     train_cfg = TrainConfig(**cfg.train)
 
     # ------------------- Start MLflow run -------------------
-    with mlflow.start_run():
+    with mlflow.start_run(
+        run_name=f"train_lr={model_cfg.lr}_bs={data_cfg.batch_size}"):
 
         # log full resolved config as YAML artifact
         os.makedirs("artifacts", exist_ok=True)
@@ -36,7 +37,7 @@ def main(cfg):
 
         # set up Lightning logger bound to current MLflow run
         mlf_logger = MLFlowLogger(
-            experiment_name=None,
+            experiment_name=cfg.mlflow.experiment_train,
             tracking_uri=mlflow.get_tracking_uri(),
             run_id=mlflow.active_run().info.run_id,
         )

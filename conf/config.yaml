@@ -6,8 +6,16 @@ defaults:
 
 seed: 42
 
+project: amsc
+experiment_name: amsc-multidata-multimodel
+
 # MLflow settings
 mlflow:
-  tracking_uri:     null            # "http://localhost:5000"
+  tracking_uri:     http://127.0.0.1:5000  # null   # "http://localhost:5000"
   experiment_train: "project_train"
   experiment_hpo:   "project_hpo"
+
+# choose how to sweep datasets/models
+sweep:
+  data_list: [mnist, cifar10]
+  model_list: [mlp, resnet18]

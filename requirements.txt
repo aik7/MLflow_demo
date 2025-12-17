@@ -1,5 +1,5 @@
 mlflow
-"ray[tune]"
+ray[tune]
 lightning
 torch
 torchvision

@@ -7,8 +7,8 @@ metric: val_loss
 mode: min
 
 resources_per_trial:
-  cpu: 8
-  gpu: 1
+  cpu: 2
+  gpu: 0
 
 verbose: 1      # 0 = silent, 1 = normal, 2 = max output
 

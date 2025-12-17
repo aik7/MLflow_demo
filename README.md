@@ -7,7 +7,7 @@
 * Hydra (Clean, hierarchical experiment configuration)
 
 
-## How to run
+## How to run for a data using a model
 
 * Training
 ```
@@ -17,6 +17,16 @@ python train.py
 * Hyperparameter Tuning
 ```
 python tune.py
+```
+
+## How to run for multiple data using multiple model
+
+```
+python main_loop.py 
+```
+
+```
+python main_loop.py -m data=mnist,cifar10 model=mlp,resnet18
 ```
 
 ## Directory Organization
@@ -43,4 +53,24 @@ python tune.py
 │   └── kill_port.sh
 ├── train.py
 └── tune.py
+```
+
+
+## Docker-Compose
+
+*  start MLflow stack
+```
+make up
+```
+* Stop everything
+```
+make down
+```
+* Watch MLflow logs
+```
+make logs
+```
+* Check running service
+```
+make ps
 ```
