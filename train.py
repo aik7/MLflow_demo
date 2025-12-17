@@ -29,11 +29,11 @@ def main(cfg):
         run_name=f"train_lr={model_cfg.lr}_bs={data_cfg.batch_size}"):
 
         # log full resolved config as YAML artifact
-        os.makedirs("artifacts", exist_ok=True)
-        resolved_cfg_path = os.path.join("artifacts", "config_resolved.yaml")
-        with open(resolved_cfg_path, "w") as f:
-            f.write(OmegaConf.to_yaml(cfg))
-        mlflow.log_artifact(resolved_cfg_path)
+        # os.makedirs("artifacts", exist_ok=True)
+        # resolved_cfg_path = os.path.join("artifacts", "config_resolved.yaml")
+        # with open(resolved_cfg_path, "w") as f:
+        #     f.write(OmegaConf.to_yaml(cfg))
+        # mlflow.log_artifact(resolved_cfg_path)
 
         # set up Lightning logger bound to current MLflow run
         mlf_logger = MLFlowLogger(

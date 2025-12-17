@@ -9,6 +9,10 @@
 
 ## How to run for a data using a model
 
+```
+export RAY_RESULTS_DIR="$HOME/Projects/AmSC/mlflow_demo/ray_results"
+```
+
 * Training
 ```
 python train.py
