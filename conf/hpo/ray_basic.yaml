@@ -6,6 +6,8 @@ max_epochs: 10
 metric: val_loss
 mode: min
 
+max_t: ${hpo.max_epochs}
+
 resources_per_trial:
   cpu: 2
   gpu: 0

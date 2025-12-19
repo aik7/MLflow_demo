@@ -7,8 +7,8 @@ from lightning.pytorch.loggers import MLFlowLogger
 from hydra import main as hydra_main
 from omegaconf import OmegaConf
 
-from modules.core import DataConfig, ModelConfig, TrainConfig, MNISTDataModule, LitMLP
-
+from src.util_data.load_data import DataConfig, build_datamodule
+from src.util_model.model_train import ModelConfig, TrainConfig, build_model
 
 @hydra_main(version_base=None, config_path="conf", config_name="config")
 def main(cfg):
@@ -43,8 +43,8 @@ def main(cfg):
         )
 
         # build data + model
-        dm = MNISTDataModule(data_cfg)
-        model = LitMLP(model_cfg)
+        dm = build_datamodule(data_cfg)
+        model = build_model(model_cfg)
 
         # trainer
         trainer = Trainer(

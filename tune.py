@@ -1,10 +1,8 @@
 import os                                                                                                                         
-
+from datetime import datetime
 import mlflow
 from omegaconf import OmegaConf
-
 import hydra
-
 import ray
 from ray import tune
 from ray.train import Checkpoint
@@ -15,17 +13,23 @@ from ray.tune.schedulers import ASHAScheduler
 import lightning.pytorch as pl
 from lightning.pytorch.loggers import MLFlowLogger
 
-from modules.core import DataConfig, ModelConfig, TrainConfig, MNISTDataModule, LitMLP
-from modules.util_sys.load_yaml import (
+#from src.core import DataConfig, ModelConfig, TrainConfig, MNISTDataModule, LitMLP
+from src.util_sys.load_yaml import (
     load_search_space,
     load_search_yaml,
     make_run_name,
     merge_base_with_ray,
 )
+from src.util_data.load_data import DataConfig, build_datamodule
+from src.util_model.model_train import ModelConfig, TrainConfig, build_model
+from src.util_hpo.set_scheduler import build_scheduler
 
 os.environ["RAY_ACCEL_ENV_VAR_OVERRIDE_ON_ZERO"] = "0"
 os.environ.pop("MLFLOW_EXPERIMENT_ID", None)
 
+# Enable system metrics monitoring
+mlflow.config.enable_system_metrics_logging()
+# mlflow.config.set_system_metrics_sampling_interval(1)
 
 def train_with_config(
     config,
@@ -45,14 +49,7 @@ def train_with_config(
     
     with mlflow.start_run(run_name=run_name, parent_run_id=parent_run_id) as run:
         # if parent_run_id is set but your MLflow UI needs the tag:
-        # mlflow.set_tag("mlflow.parentRunId", parent_run_id)
-
-        ##  save resolved config for this trial
-        # os.makedirs("artifacts1", exist_ok=True)
-        # cfg_path = os.path.join("artifacts1", "config_trial.yaml")
-        # with open(cfg_path, "w") as f:
-        #     f.write(OmegaConf.to_yaml(ray_config))
-        # mlflow.log_artifact(cfg_path)
+        mlflow.set_tag("mlflow.parentRunId", parent_run_id)
 
         mlf_logger = MLFlowLogger(
             tracking_uri=mlflow.get_tracking_uri(),
@@ -68,8 +65,8 @@ def train_with_config(
         train_cfg = TrainConfig(**base_cfg["train"])
 
         # set the data module and model
-        dm = MNISTDataModule(data_cfg)
-        model = LitMLP(model_cfg)
+        dm = build_datamodule(data_cfg)
+        model = build_model(model_cfg)
 
         trainer = pl.Trainer(
             max_epochs=train_cfg.max_epochs,
@@ -88,11 +85,15 @@ def train_with_config(
 
         # save checkpoint
         trainer.save_checkpoint("model.ckpt")
+        mlflow.pytorch.log_model(model, artifact_path="model")  
 
         # Ray metric (optimize val_loss)
         val_loss = trainer.callback_metrics["val_loss"].item()
         session.report(
-            {"val_loss": val_loss},
+            {
+                "val_loss": val_loss,
+                "mlflow_run_id": run.info.run_id,
+            },
             checkpoint=Checkpoint.from_directory(".")
         )
 
@@ -107,7 +108,7 @@ def main_tune():
     search_yaml = load_search_yaml(cfg.hpo.search_space_file)
     search_space = load_search_space(search_yaml)
 
-    # hardware resources for the HPO
+    # base config and hardware resources config for the HPO
     base_cfg_dict = OmegaConf.to_container(cfg, resolve=True)
     resources = OmegaConf.to_container(cfg.hpo.resources_per_trial, resolve=True)
 
@@ -117,19 +118,18 @@ def main_tune():
         mlflow.set_tracking_uri(tracking_uri)
     mlflow.set_experiment(cfg.mlflow.experiment_hpo)
 
-    # TODO: improve this part, so we can select scheduler
     # Scheduler
-    scheduler = ASHAScheduler(
-        grace_period=cfg.hpo.scheduler.grace_period,
-        reduction_factor=cfg.hpo.scheduler.reduction_factor,
-        max_t=cfg.hpo.max_epochs,
-    )
+    scheduler = build_scheduler(cfg.hpo.scheduler, max_epochs=cfg.hpo.max_epochs)
+    # Additional parameters for the scheduler
+    #     grace_period=cfg.hpo.scheduler.grace_period,
+    #     reduction_factor=cfg.hpo.scheduler.reduction_factor,
 
-    # Had to remove this in order to remove an error
+    # Had to use this here in order to eliminate an error
     os.environ.pop("MLFLOW_EXPERIMENT_ID", None)   
 
     # Parent MLflow run
-    with mlflow.start_run(run_name=f"{cfg.mlflow.run_name}") as parent:
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    with mlflow.start_run(run_name=f"{cfg.mlflow.run_name}_{timestamp}") as parent:
 
         ray.init(ignore_reinit_error=True, log_to_driver=False)
 
@@ -164,12 +164,20 @@ def main_tune():
         finally:
             ray.shutdown()
 
+        # Get the best model and log parameters and metrics
         best = results.get_best_result(metric=cfg.hpo.metric, 
                                        mode=cfg.hpo.mode)
         mlflow.log_params(best.config)
         mlflow.log_metric(f"best_{cfg.hpo.metric}", 
                           best.metrics[cfg.hpo.metric])
 
+        # Register the best model
+        best_run_id = best.metrics["mlflow_run_id"]   # from session.report
+        model_uri = f"runs:/{best_run_id}/model"
+        mlflow.register_model(
+            model_uri=model_uri,
+            name="mnist_mlp",
+        )
 
 if __name__ == "__main__":
     main_tune()
