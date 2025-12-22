@@ -20,3 +20,5 @@ scheduler:
   reduction_factor: 2
 
 search_space_file: "conf/hpo/search_space.yaml"
+
+RAY_RESULTS_DIR: ./ray_results

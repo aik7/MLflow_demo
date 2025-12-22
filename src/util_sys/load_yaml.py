@@ -1,32 +1,15 @@
 
 import re
 import yaml
+import copy
 from ray import tune
+from omegaconf import OmegaConf
 
 
-def to_number(x):
-    """Convert YAML values to Python numbers if possible."""
-    if isinstance(x, (int, float)):
-        return x
-    if isinstance(x, str):
-        # Try int first
-        try:
-            return int(x)
-        except ValueError:
-            pass
-        # Then float 
-        try:
-            return float(x)
-        except ValueError:
-            pass
-    raise TypeError(f"Cannot convert {x!r} (type {type(x)}) to number")
+def load_search_space(path: str):
+    with open(path, "r") as f:
+        cfg = yaml.safe_load(f)
 
-
-def load_search_space(cfg):
-    # with open(path, "r") as f:
-    #     cfg = yaml.safe_load(f)
-
-    # cfg = load_search_yaml(path)
     raw = cfg["search_space"]
     space = {}
 
@@ -57,6 +40,33 @@ def load_search_space(cfg):
         print("added to search space:", key, "->", space[key])
 
     return space
+
+
+def to_number(x):
+    """Convert YAML values to Python numbers if possible."""
+    if isinstance(x, (int, float)):
+        return x
+    if isinstance(x, str):
+        # Try int first
+        try:
+            return int(x)
+        except ValueError:
+            pass
+        # Then float 
+        try:
+            return float(x)
+        except ValueError:
+            pass
+    raise TypeError(f"Cannot convert {x!r} (type {type(x)}) to number")
+
+
+def get_nested(d, path, default=None):
+    cur = d
+    for p in path.split("."):
+        if not isinstance(cur, dict) or p not in cur:
+            return default
+        cur = cur[p]
+    return cur
 
 
 def load_search_yaml(path: str) -> dict:
@@ -124,8 +134,6 @@ def ray_cfg_to_nested(base_cfg: dict, ray_cfg: dict) -> dict:
     return nested
 
 
-import copy
-from omegaconf import OmegaConf
 
 def merge_base_with_ray(base_cfg_dict: dict, ray_cfg: dict) -> dict:
     base = OmegaConf.create(copy.deepcopy(base_cfg_dict))

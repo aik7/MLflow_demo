@@ -1,4 +1,5 @@
-import os                                                                                                                         
+import os    
+from pathlib import Path                                                                                                                     
 from datetime import datetime
 import mlflow
 from omegaconf import OmegaConf
@@ -23,6 +24,7 @@ from src.util_sys.load_yaml import (
 from src.util_data.load_data import DataConfig, build_datamodule
 from src.util_model.model_train import ModelConfig, TrainConfig, build_model
 from src.util_hpo.set_scheduler import build_scheduler
+
 
 os.environ["RAY_ACCEL_ENV_VAR_OVERRIDE_ON_ZERO"] = "0"
 os.environ.pop("MLFLOW_EXPERIMENT_ID", None)
@@ -103,6 +105,8 @@ def main_tune():
     # load base config 
     with hydra.initialize(version_base=None, config_path="conf"):
         cfg = hydra.compose(config_name="config")
+    
+    results_dir = Path(cfg.hpo.RAY_RESULTS_DIR).resolve()
 
     # load from YAML path in config
     search_yaml = load_search_yaml(cfg.hpo.search_space_file)
@@ -149,6 +153,7 @@ def main_tune():
             ),
             run_config=RunConfig(
                 verbose=cfg.hpo.verbose, 
+                storage_path=str(results_dir),
             ),
             tune_config=tune.TuneConfig(
                 metric=cfg.hpo.metric,
