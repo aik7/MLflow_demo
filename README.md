@@ -9,12 +9,19 @@
 
 ## Enable System Metric Logging
 
+* For MLflow 3.8
+
 ```
 mlflow.start_run(log_system_metrics=True):
 ```
 or
 ```
 mlflow.enable_system_metrics_logging()  # globally
+```
+
+* For MLflow 2.10
+```
+export MLFLOW_ENABLE_SYSTEM_METRICS_LOGGING=true
 ```
 
 * Need to install the following packages
@@ -29,6 +36,20 @@ python train.py
 ## Hyperparameter Tuning
 ```
 python tune.py
+```
+
+## MLflow Version
+* For MLflow 2.10
+```
+python -m pip install "mlflow==2.10.*"
+```
+```
+with mlflow.start_run(run_name=run_name, nested=True) as run:
+```
+
+* For MLflow 3.8
+```
+with mlflow.start_run(run_name=run_name, parent_run_id=parent_run_id) as run:
 ```
 
 ## Directory Organization

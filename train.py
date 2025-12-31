@@ -11,7 +11,8 @@ from src.util_data.load_data import DataConfig, build_datamodule
 from src.util_model.model_train import ModelConfig, TrainConfig, build_model
 
 # Enable system metrics monitoring
-mlflow.config.enable_system_metrics_logging()
+# mlflow.config.enable_system_metrics_logging()
+# export MLFLOW_ENABLE_SYSTEM_METRICS_LOGGING=true
 
 @hydra_main(version_base=None, config_path="conf", config_name="config")
 def main(cfg):

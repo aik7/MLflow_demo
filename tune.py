@@ -30,7 +30,7 @@ os.environ["RAY_ACCEL_ENV_VAR_OVERRIDE_ON_ZERO"] = "0"
 os.environ.pop("MLFLOW_EXPERIMENT_ID", None)
 
 # Enable system metrics monitoring
-mlflow.config.enable_system_metrics_logging()
+# mlflow.config.enable_system_metrics_logging()
 # mlflow.config.set_system_metrics_sampling_interval(1)
 
 def train_with_config(
@@ -50,9 +50,11 @@ def train_with_config(
     # generate run_name
     run_name = make_run_name(config, search_yaml)
     
-    with mlflow.start_run(run_name=run_name, parent_run_id=parent_run_id) as run:
+    # with mlflow.start_run(run_name=run_name, parent_run_id=parent_run_id) as run:
+    with mlflow.start_run(run_name=run_name, nested=True) as run:
         # if parent_run_id is set but your MLflow UI needs the tag:
-        mlflow.set_tag("mlflow.parentRunId", parent_run_id)
+        if parent_run_id:
+            mlflow.set_tag("mlflow.parentRunId", parent_run_id)
 
         mlf_logger = MLFlowLogger(
             tracking_uri=mlflow.get_tracking_uri(),

@@ -1,7 +1,7 @@
 
 
-export MLFLOW_BACKEND_STORE_URI="sqlite:////home/$USER/Projects/AmSC/mlflow_demo/db/Mlflow.db"
-export MLFLOW_ARTIFACT_ROOT="/home/$USER/Projects/AmSC/Mlflow_demo/artifacts"
+export MLFLOW_BACKEND_STORE_URI="sqlite:////home/$USER/Projects/AmSC/mlflow_demo/Mlflow.db"
+export MLFLOW_ARTIFACT_ROOT="/home/$USER/Projects/AmSC/mlflow_demo/artifacts"
 
 
 mlflow server \
