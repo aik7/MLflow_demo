@@ -1,36 +1,34 @@
 # MLflow Demo
 
-## Packages
+## Main Packages
 * MLflow (Streamlines th ML lifecycle: Tracking, Reproducibility, Model Registry) 
 * RayTune (Distributed hyperparameter optimization)
 * PyTorch Lightning (Clean, scalable training code)
 * Hydra (Clean, hierarchical experiment configuration)
 
 
-## How to run for a data using a model
+## Enable System Metric Logging
 
 ```
-export RAY_RESULTS_DIR="$HOME/Projects/AmSC/mlflow_demo/ray_results"
+mlflow.start_run(log_system_metrics=True):
+```
+or
+```
+mlflow.enable_system_metrics_logging()  # globally
 ```
 
-* Training
+* Need to install the following packages
+    * `psutil` for CPU system metrics, Disk and Network Metrics
+    * `nvidia-ml-py` (NVML) Python bindings for NVIDIA Management Library low-level GPU monitoring API
+
+## Training
 ```
 python train.py
 ```
 
-* Hyperparameter Tuning
+## Hyperparameter Tuning
 ```
 python tune.py
-```
-
-## How to run for multiple data using multiple model
-
-```
-python main_loop.py 
-```
-
-```
-python main_loop.py -m data=mnist,cifar10 model=mlp,resnet18
 ```
 
 ## Directory Organization
@@ -47,34 +45,16 @@ python main_loop.py -m data=mnist,cifar10 model=mlp,resnet18
 │   │   └── mlp.yaml
 │   └── train
 │       └── base.yaml
-├── modules
-│   ├── core.py
-│   ├── __init__.py
-│   └── __pycache__
-├── README.md
+├── src
+│   ├── util_data
+│   │   ├── load_data.py
+│   ├── util_hpo
+│   │   └── set_scheduler.py
+│   ├── util_model
+│   │   ├── model_train.py
+│   └── util_sys
+│       ├── load_yaml.py
 ├── requiements.txt
-├── scripts
-│   └── kill_port.sh
 ├── train.py
 └── tune.py
-```
-
-
-## Docker-Compose
-
-*  start MLflow stack
-```
-make up
-```
-* Stop everything
-```
-make down
-```
-* Watch MLflow logs
-```
-make logs
-```
-* Check running service
-```
-make ps
 ```

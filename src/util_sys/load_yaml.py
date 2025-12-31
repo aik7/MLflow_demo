@@ -2,13 +2,33 @@
 import re
 import yaml
 import copy
+from pathlib import Path
+from typing import Any, Dict, Union
 from ray import tune
-from omegaconf import OmegaConf
+from omegaconf import DictConfig, ListConfig, OmegaConf
 
 
-def load_search_space(path: str):
-    with open(path, "r") as f:
-        cfg = yaml.safe_load(f)
+def load_search_space(path: Dict[str, Any]) -> Dict[str, Any]:
+    # path_or_obj: Union[str, Path, Dict[str, Any], DictConfig, ListConfig]):
+    # """
+    # Accept either:
+    #   - a YAML file path (str/Path), OR
+    #   - an already-loaded object (dict), OR
+    #   - a Hydra/OmegaConf config (DictConfig/ListConfig).
+    # """
+    # # Hydra / OmegaConf object
+    # if isinstance(path_or_obj, (DictConfig, ListConfig)):
+    #     return OmegaConf.to_container(path_or_obj, resolve=True)
+
+    # # Plain python dict/list already
+    # if isinstance(path_or_obj, (dict, list)):
+    #     return path_or_obj
+
+    # Otherwise treat as path to YAML
+    # path = Path(path)
+    # with open(path, "r") as f:
+    #     cfg = yaml.safe_load(f)
+    cfg = load_search_yaml(path)
 
     raw = cfg["search_space"]
     space = {}
@@ -69,9 +89,18 @@ def get_nested(d, path, default=None):
     return cur
 
 
-def load_search_yaml(path: str) -> dict:
+def load_search_yaml(path_or_obj: Union[str, Path, Dict[str, Any], DictConfig, ListConfig]):
+    # OmegaConf -> dict
+    if isinstance(path_or_obj, (DictConfig, ListConfig)):
+        return OmegaConf.to_container(path_or_obj, resolve=True)
 
-    with open(path, "r") as f:
+    # Already a python object
+    if isinstance(path_or_obj, (dict, list)):
+        return path_or_obj
+
+    # File path
+    p = Path(path_or_obj)
+    with p.open("r", encoding="utf-8") as f:
         return yaml.safe_load(f)
 
 

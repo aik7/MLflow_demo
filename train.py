@@ -10,6 +10,9 @@ from omegaconf import OmegaConf
 from src.util_data.load_data import DataConfig, build_datamodule
 from src.util_model.model_train import ModelConfig, TrainConfig, build_model
 
+# Enable system metrics monitoring
+mlflow.config.enable_system_metrics_logging()
+
 @hydra_main(version_base=None, config_path="conf", config_name="config")
 def main(cfg):
     # ------------------- MLflow setup -------------------
@@ -26,14 +29,7 @@ def main(cfg):
 
     # ------------------- Start MLflow run -------------------
     with mlflow.start_run(
-        run_name=f"train_lr={model_cfg.lr}_bs={data_cfg.batch_size}"):
-
-        # log full resolved config as YAML artifact
-        # os.makedirs("artifacts", exist_ok=True)
-        # resolved_cfg_path = os.path.join("artifacts", "config_resolved.yaml")
-        # with open(resolved_cfg_path, "w") as f:
-        #     f.write(OmegaConf.to_yaml(cfg))
-        # mlflow.log_artifact(resolved_cfg_path)
+        run_name=f"{cfg.model.name}_lr={model_cfg.lr}_bs={data_cfg.batch_size}"):
 
         # set up Lightning logger bound to current MLflow run
         mlf_logger = MLFlowLogger(

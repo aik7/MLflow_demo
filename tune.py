@@ -42,20 +42,24 @@ def train_with_config(
     mlflow_experiment,
     parent_run_id,
 ):
+
+    print("****************train_with_config")
+
     # MLflow setup
     mlflow.set_tracking_uri(mlflow_tracking_uri)
     mlflow.set_experiment(mlflow_experiment)
     
     # generate run_name
     run_name = make_run_name(config, search_yaml)
+    print(f"RUN NAME: ****************{run_name}")
     
     with mlflow.start_run(run_name=run_name, parent_run_id=parent_run_id) as run:
         # if parent_run_id is set but your MLflow UI needs the tag:
-        mlflow.set_tag("mlflow.parentRunId", parent_run_id)
+        # mlflow.set_tag("mlflow.parentRunId", parent_run_id)
 
         mlf_logger = MLFlowLogger(
             tracking_uri=mlflow.get_tracking_uri(),
-            experiment_name=run_name,
+            experiment_name=mlflow_experiment,
             run_id=run.info.run_id,        
         )
 
@@ -111,6 +115,7 @@ def main_tune():
     # load from YAML path in config
     search_yaml = load_search_yaml(cfg.hpo.search_space_file)
     search_space = load_search_space(search_yaml)
+    print(search_space)
 
     # base config and hardware resources config for the HPO
     base_cfg_dict = OmegaConf.to_container(cfg, resolve=True)
@@ -127,9 +132,6 @@ def main_tune():
     # Additional parameters for the scheduler
     #     grace_period=cfg.hpo.scheduler.grace_period,
     #     reduction_factor=cfg.hpo.scheduler.reduction_factor,
-
-    # Had to use this here in order to eliminate an error
-    os.environ.pop("MLFLOW_EXPERIMENT_ID", None)   
 
     # Parent MLflow run
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
