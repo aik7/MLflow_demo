@@ -43,19 +43,16 @@ def train_with_config(
     parent_run_id,
 ):
 
-    print("****************train_with_config")
-
     # MLflow setup
     mlflow.set_tracking_uri(mlflow_tracking_uri)
     mlflow.set_experiment(mlflow_experiment)
     
     # generate run_name
     run_name = make_run_name(config, search_yaml)
-    print(f"RUN NAME: ****************{run_name}")
     
     with mlflow.start_run(run_name=run_name, parent_run_id=parent_run_id) as run:
         # if parent_run_id is set but your MLflow UI needs the tag:
-        # mlflow.set_tag("mlflow.parentRunId", parent_run_id)
+        mlflow.set_tag("mlflow.parentRunId", parent_run_id)
 
         mlf_logger = MLFlowLogger(
             tracking_uri=mlflow.get_tracking_uri(),
@@ -115,7 +112,6 @@ def main_tune():
     # load from YAML path in config
     search_yaml = load_search_yaml(cfg.hpo.search_space_file)
     search_space = load_search_space(search_yaml)
-    print(search_space)
 
     # base config and hardware resources config for the HPO
     base_cfg_dict = OmegaConf.to_container(cfg, resolve=True)
