@@ -1,4 +1,5 @@
 defaults:
+  - _self_
   - data: mnist
   - model: mlp
   - train: base
@@ -11,7 +12,7 @@ experiment_name: amsc
 
 # MLflow settings
 mlflow:
-  tracking_uri:     "https://mlflow-dev.model-svc.amsc.click" # "http://localhost:5000"  # null  
+  tracking_uri:     "https://mlflow.american-science-cloud.org" #"https://mlflow-dev.model-svc.amsc.click" # "http://localhost:5000"  # null  
   experiment_train: "BNL_train"
   experiment_hpo:   "BNL_hpo"
   run_name:         "${data.name}_${model.name}"

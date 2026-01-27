@@ -1,8 +1,8 @@
 # MLflow Demo
 
 ## Main Packages
-* MLflow (Streamlines th ML lifecycle: Tracking, Reproducibility, Model Registry) 
-* RayTune (Distributed hyperparameter optimization)
+* MLflow 3.8.1 (Streamlines th ML lifecycle: Tracking, Reproducibility, Model Registry) 
+* Ray Tune 2.53.0 (Distributed hyperparameter optimization)
 * PyTorch Lightning (Clean, scalable training code)
 * Hydra (Clean, hierarchical experiment configuration)
 
@@ -10,11 +10,11 @@
 ## Enable System Metric Logging
 
 ```
-mlflow.start_run(log_system_metrics=True):
+mlflow.start_run(log_system_metrics=True):   # locally, good for HPO runs
 ```
 or
 ```
-mlflow.enable_system_metrics_logging()  # globally
+mlflow.enable_system_metrics_logging()       # globally, good for a single training run
 ```
 
 * Need to install the following packages
@@ -29,6 +29,12 @@ python train.py
 ## Hyperparameter Tuning
 ```
 python tune.py
+```
+
+## AmSC AWS server
+```
+export MLFLOW_TRACKING_URI="https://mlflow.american-science-cloud.org"
+export AMSC_MLFLOW_API_KEY="<your_key>"
 ```
 
 ## Directory Organization

@@ -24,12 +24,12 @@ from src.util_sys.load_yaml import (
 from src.util_data.load_data import DataConfig, build_datamodule
 from src.util_model.model_train import ModelConfig, TrainConfig, build_model
 from src.util_hpo.set_scheduler import build_scheduler
-
+from src.amsc_mlflow_auth import enable_amsc_x_api_key
 
 os.environ["RAY_ACCEL_ENV_VAR_OVERRIDE_ON_ZERO"] = "0"
 os.environ.pop("MLFLOW_EXPERIMENT_ID", None)
 
-# Enable system metrics monitoring
+# Enable system metrics monitoring globally
 mlflow.config.enable_system_metrics_logging()
 # mlflow.config.set_system_metrics_sampling_interval(1)
 
@@ -42,6 +42,7 @@ def train_with_config(
     mlflow_experiment,
     parent_run_id,
 ):
+    enable_amsc_x_api_key() 
 
     print("****************train_with_config")
 
@@ -106,6 +107,8 @@ def train_with_config(
 
 def main_tune():
 
+    enable_amsc_x_api_key()
+
     # load base config 
     with hydra.initialize(version_base=None, config_path="conf"):
         cfg = hydra.compose(config_name="config")
@@ -122,7 +125,10 @@ def main_tune():
     resources = OmegaConf.to_container(cfg.hpo.resources_per_trial, resolve=True)
 
     # MLflow setup
-    tracking_uri = cfg.mlflow.tracking_uri
+    tracking_uri = os.environ.get(
+        "MLFLOW_TRACKING_URI",
+        cfg.mlflow.tracking_uri,
+    )
     if tracking_uri:
         mlflow.set_tracking_uri(tracking_uri)
     mlflow.set_experiment(cfg.mlflow.experiment_hpo)

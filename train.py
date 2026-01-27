@@ -9,14 +9,48 @@ from omegaconf import OmegaConf
 
 from src.util_data.load_data import DataConfig, build_datamodule
 from src.util_model.model_train import ModelConfig, TrainConfig, build_model
+from src.amsc_mlflow_auth import enable_amsc_x_api_key
 
-# Enable system metrics monitoring
+# Globally enable system metrics monitoring
 mlflow.config.enable_system_metrics_logging()
 
+
+# def enable_amsc_x_api_key():
+
+#     import mlflow.utils.rest_utils as rest_utils
+
+#     api_key = os.environ.get("AMSC_MLFLOW_API_KEY")
+#     print("api key", api_key)
+
+#     if not api_key:
+#         return  # silently skip if not running on AmSC
+
+#     _orig = rest_utils.http_request
+
+#     def patched(host_creds, endpoint, method, *args, **kwargs):
+#         headers = dict(kwargs.get("headers") or kwargs.get("extra_headers") or {})
+#         headers["X-Api-Key"] = api_key
+
+#         if "headers" in kwargs and kwargs["headers"] is not None:
+#             kwargs["headers"] = headers
+#         else:
+#             kwargs["extra_headers"] = headers
+
+#         return _orig(host_creds, endpoint, method, *args, **kwargs)
+
+#     rest_utils.http_request = patched
+    
+    
 @hydra_main(version_base=None, config_path="conf", config_name="config")
 def main(cfg):
+
+    enable_amsc_x_api_key()
+    
     # ------------------- MLflow setup -------------------
-    tracking_uri = cfg.mlflow.tracking_uri
+    tracking_uri = os.environ.get(
+        "MLFLOW_TRACKING_URI",
+        cfg.mlflow.tracking_uri,
+    )
     if tracking_uri:
         mlflow.set_tracking_uri(tracking_uri)
 
